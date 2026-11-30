@@ -243,6 +243,7 @@
   function mountVectorLayers() {
     const data = window.FLOORPLAN_LAYERS;
     const defsEl = document.getElementById("plan-defs");
+    const wifiDefsEl = document.getElementById("wifi-defs");
     if (data) {
       let allDefs = "";
       ["site", "first", "second", "elec1", "elec2"].forEach(k => {
@@ -254,6 +255,20 @@
       });
       defsEl.innerHTML = allDefs;
     }
+
+    // Exact architectural footprint clipPaths (1st floor incl. ADU/Carport/Garage/Patio/Courtyard Pool; 2nd floor hull)
+    const aduHull = "M 171 373 L 503 373 L 503 928 L 414 928 L 414 964 L 171 964 Z";
+    const mainAndGarageHull =
+      "M 503 580 L 737 580 L 737 525 L 1804 525 L 1804 377 L 2164 377 L 2164 558 " +
+      "L 2200 558 L 2200 592 L 2257 592 L 2257 1073 L 1965 1073 L 1965 1195 L 1375 1195 " +
+      "L 1375 922 L 503 922 Z";
+    const secondHull = "M 1150 526 L 2204 526 L 2204 920 L 1150 920 Z";
+
+    wifiDefsEl.innerHTML = `
+      <clipPath id="clip-wifi-first"><path d="${aduHull} ${mainAndGarageHull}" /></clipPath>
+      <clipPath id="clip-wifi-second"><path d="${secondHull}" /></clipPath>
+    `;
+
     const imgEl = document.getElementById("wifi-field-img");
     imgEl.setAttribute("x", FIELD_BOX.x);
     imgEl.setAttribute("y", FIELD_BOX.y);
@@ -267,11 +282,13 @@
     const s2 = document.getElementById("slot-second");
     const e1 = document.getElementById("slot-elec1");
     const e2 = document.getElementById("slot-elec2");
+    const wifiSlot = document.getElementById("slot-wifi");
 
-    s1.className = "plan-layer " + (isFirst ? "visible audio-under" : (state.showGhost ? "mode-ghost visible" : "mode-ghost"));
-    s2.className = "plan-layer " + (!isFirst ? "visible audio-under" : (state.showGhost ? "mode-ghost visible" : "mode-ghost"));
+    s1.setAttribute("class", "plan-layer " + (isFirst ? "visible audio-under" : (state.showGhost ? "mode-ghost visible" : "mode-ghost")));
+    s2.setAttribute("class", "plan-layer " + (!isFirst ? "visible audio-under" : (state.showGhost ? "mode-ghost visible" : "mode-ghost")));
     e1.classList.toggle("visible", state.showElec && isFirst);
     e2.classList.toggle("visible", state.showElec && !isFirst);
+    wifiSlot.setAttribute("clip-path", isFirst ? "url(#clip-wifi-first)" : "url(#clip-wifi-second)");
 
     document.getElementById("compass-sheet-lbl").textContent = isFirst
       ? "A2.0 · 1ST FLOOR + ADU + POOL"
@@ -280,9 +297,60 @@
 
   function applyViewBox() {
     const svg = document.getElementById("plan-svg");
-    svg.setAttribute("viewBox", `${state.vb.x.toFixed(1)} ${state.vb.y.toFixed(1)} ${state.vb.w.toFixed(1)} ${state.vb.h.toFixed(1)}`);
+    svg.setAttribute("viewBox", `${state.vb.x.toFixed(2)} ${state.vb.y.toFixed(2)} ${state.vb.w.toFixed(2)} ${state.vb.h.toFixed(2)}`);
     const zoomPct = Math.round((VIEW_ALL.w / state.vb.w) * 100);
     document.getElementById("zoom-readout").textContent = `${zoomPct}%`;
+  }
+
+  function fitBox(targetBox) {
+    const frame = document.getElementById("map-frame");
+    const rect = frame.getBoundingClientRect();
+    const vw = Math.max(rect.width, 320);
+    const vh = Math.max(rect.height, 240);
+    const aspect = vw / vh;
+    let w = targetBox.w * 1.04;
+    let h = targetBox.h * 1.04;
+    if (w / h > aspect) {
+      h = w / aspect;
+    } else {
+      w = h * aspect;
+    }
+    const cx = targetBox.x + targetBox.w / 2;
+    const cy = targetBox.y + targetBox.h / 2;
+    state.vb = { x: cx - w / 2, y: cy - h / 2, w, h };
+    applyViewBox();
+  }
+
+  function screenToWorld(clientX, clientY) {
+    const frame = document.getElementById("map-frame");
+    const rect = frame.getBoundingClientRect();
+    const rx = (clientX - rect.left) / Math.max(1, rect.width);
+    const ry = (clientY - rect.top) / Math.max(1, rect.height);
+    return {
+      x: state.vb.x + rx * state.vb.w,
+      y: state.vb.y + ry * state.vb.h
+    };
+  }
+
+  function zoomAt(factor, clientX, clientY) {
+    const frame = document.getElementById("map-frame");
+    const rect = frame.getBoundingClientRect();
+    const cx = clientX != null ? clientX : rect.left + rect.width / 2;
+    const cy = clientY != null ? clientY : rect.top + rect.height / 2;
+    const before = screenToWorld(cx, cy);
+
+    const newW = Math.max(200, Math.min(4200, state.vb.w * factor));
+    const ratio = newW / state.vb.w;
+    const newH = state.vb.h * ratio;
+
+    const rx = (cx - rect.left) / Math.max(1, rect.width);
+    const ry = (cy - rect.top) / Math.max(1, rect.height);
+
+    state.vb.w = newW;
+    state.vb.h = newH;
+    state.vb.x = before.x - rx * newW;
+    state.vb.y = before.y - ry * newH;
+    applyViewBox();
   }
 
   // ---- RF PHYSICS ENGINE ----
@@ -503,8 +571,8 @@
       // ADU Empty 1" Resale Conduit stub (ADU exterior -> ADU Living)
       if (fl === "first") {
         html += `
-          <line x1="505" y1="740" x2="435" y2="740" stroke="#7c3aed" stroke-width="3.2" stroke-dasharray="5,3" opacity="0.85" />
-          <text x="470" y="728" text-anchor="middle" font-size="9" font-weight="700" fill="#7c3aed">1" ADU ISP Conduit</text>
+          <line x1="505" y1="740" x2="430" y2="740" stroke="#7c3aed" stroke-width="4" stroke-dasharray="6,4" opacity="0.9" />
+          <text x="468" y="724" text-anchor="middle" font-size="12" font-weight="800" fill="#6d28d9" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">1" ADU Conduit</text>
         `;
       }
     }
@@ -512,9 +580,9 @@
     // 2. Network Hub Badge
     html += `
       <g class="hub-pin" transform="translate(${hub.x}, ${hub.y})">
-        <rect x="-34" y="-15" width="68" height="30" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2.2" />
-        <text x="0" y="-1" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fbbf24">${hub.short}</text>
-        <text x="0" y="10" text-anchor="middle" font-size="7.5" font-weight="600" fill="#e2e8f0">6U / PoE+</text>
+        <rect x="-44" y="-19" width="88" height="38" rx="7" fill="#0f172a" stroke="#f59e0b" stroke-width="2.8" />
+        <text x="0" y="-2" text-anchor="middle" font-size="12" font-weight="800" fill="#fbbf24">${hub.short}</text>
+        <text x="0" y="12" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e2e8f0">6U / PoE+</text>
       </g>
     `;
 
@@ -529,9 +597,9 @@
         const fill = d.tier === 1 ? "#1d4ed8" : d.tier === 2 ? "#047857" : d.tier === 3 ? "#d97706" : d.tier === 4 ? "#334155" : "#b91c1c";
         html += `
           <g transform="translate(${d.x}, ${d.y})">
-            <rect x="-7" y="-7" width="14" height="14" rx="3" fill="${fill}" stroke="#ffffff" stroke-width="1.6" />
-            <text x="0" y="3.5" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">${d.tier === 4 ? "C" : "E"}</text>
-            <text x="0" y="-10" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3">${d.label}</text>
+            <rect x="-9" y="-9" width="18" height="18" rx="4" fill="${fill}" stroke="#ffffff" stroke-width="2" />
+            <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${d.tier === 4 ? "C" : "E"}</text>
+            <text x="0" y="-13" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">${d.label}</text>
           </g>
         `;
       });
@@ -542,14 +610,14 @@
       const isActive = state.aps[ap.id];
       const sameFloor = ap.floor === fl;
       const isMesh = cfg.isMesh && ap.id !== "ap1";
-      const op = isActive ? (sameFloor ? 1.0 : 0.45) : 0.35;
+      const op = isActive ? (sameFloor ? 1.0 : 0.48) : 0.4;
       const ringCol = !isActive ? "#94a3b8" : (isMesh ? "#dc2626" : (ap.outdoor ? "#0284c7" : "#059669"));
       html += `
         <g class="ap-pin" data-ap="${ap.id}" transform="translate(${ap.x}, ${ap.y})" opacity="${op}" style="cursor:pointer;">
-          ${isActive && sameFloor ? `<circle r="24" fill="none" stroke="${ringCol}" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.65" />` : ""}
-          <circle r="13" fill="#ffffff" stroke="${ringCol}" stroke-width="3" />
-          <circle r="4.5" fill="${ringCol}" />
-          <text x="0" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">${ap.code}${!sameFloor ? (ap.floor === "second" ? " (2F)" : " (1F)") : ""}${!isActive ? " [Pre]" : ""}</text>
+          ${isActive && sameFloor ? `<circle r="30" fill="none" stroke="${ringCol}" stroke-width="2" stroke-dasharray="5,4" opacity="0.7" />` : ""}
+          <circle r="17" fill="#ffffff" stroke="${ringCol}" stroke-width="3.5" />
+          <circle r="6" fill="${ringCol}" />
+          <text x="0" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4">${ap.code}${!sameFloor ? (ap.floor === "second" ? " (2F)" : " (1F)") : ""}${!isActive ? " [Pre]" : ""}</text>
         </g>
       `;
     });
@@ -561,10 +629,10 @@
       const qCol = res.chosenRssi >= -62 ? "#059669" : res.chosenRssi >= -72 ? "#d97706" : "#dc2626";
       html += `
         <g class="st-pin" data-st="${st.id}" transform="translate(${st.x}, ${st.y})" style="cursor:pointer;">
-          ${sel ? `<circle r="16" fill="none" stroke="#111827" stroke-width="2.2" stroke-dasharray="3,2" />` : ""}
-          <circle r="9.5" fill="${qCol}" stroke="#ffffff" stroke-width="2.2" />
-          <text x="0" y="3" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff">${Math.round(res.chosenRssi)}</text>
-          <text x="0" y="-13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">${st.short}</text>
+          ${sel ? `<circle r="21" fill="none" stroke="#111827" stroke-width="2.8" stroke-dasharray="4,3" />` : ""}
+          <circle r="13.5" fill="${qCol}" stroke="#ffffff" stroke-width="2.6" />
+          <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${Math.round(res.chosenRssi)}</text>
+          <text x="0" y="-18" text-anchor="middle" font-size="12" font-weight="700" fill="#111827" paint-order="stroke" stroke="#ffffff" stroke-width="4">${st.short}</text>
         </g>
       `;
     });
@@ -765,22 +833,13 @@
     });
   }
 
-  function svgPointFromClient(clientX, clientY) {
-    const svg = document.getElementById("plan-svg");
-    const pt = svg.createSVGPoint();
-    pt.x = clientX; pt.y = clientY;
-    const ctm = svg.getScreenCTM();
-    return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 1200, y: 750 };
-  }
-
   function wireEvents() {
     document.querySelectorAll("#floor-switch .floor-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         state.floor = btn.dataset.floor;
         document.querySelectorAll("#floor-switch .floor-btn").forEach(b => b.dataset.active = String(b === btn));
         if (state.floor === "second") {
-          state.vb = { ...VIEW_MAIN };
-          applyViewBox();
+          fitBox(VIEW_MAIN);
         }
         applyFloorVisibility();
         updateAll();
@@ -825,6 +884,9 @@
       state.opacity = Number(opSlider.value) / 100;
       opVal.textContent = `${opSlider.value}%`;
       document.getElementById("wifi-field-img").style.opacity = String(state.opacity);
+      const hasHeat = state.opacity > 0.05;
+      document.getElementById("slot-first").classList.toggle("audio-under", hasHeat && state.floor === "first");
+      document.getElementById("slot-second").classList.toggle("audio-under", hasHeat && state.floor === "second");
     });
 
     // Themes
@@ -836,20 +898,11 @@
     });
 
     // Zoom & Fit buttons
-    const zoomBy = factor => {
-      const cx = state.vb.x + state.vb.w / 2;
-      const cy = state.vb.y + state.vb.h / 2;
-      state.vb.w = Math.max(420, Math.min(2800, state.vb.w * factor));
-      state.vb.h = state.vb.w * (VIEW_ALL.h / VIEW_ALL.w);
-      state.vb.x = cx - state.vb.w / 2;
-      state.vb.y = cy - state.vb.h / 2;
-      applyViewBox();
-    };
-    document.getElementById("btn-zoom-in").addEventListener("click", () => zoomBy(0.8));
-    document.getElementById("btn-zoom-out").addEventListener("click", () => zoomBy(1.25));
-    document.getElementById("btn-fit-all").addEventListener("click", () => { state.vb = { ...VIEW_ALL }; applyViewBox(); });
-    document.getElementById("btn-fit-main").addEventListener("click", () => { state.vb = { ...VIEW_MAIN }; applyViewBox(); });
-    document.getElementById("btn-fit-adu").addEventListener("click", () => { state.vb = { ...VIEW_ADU }; applyViewBox(); });
+    document.getElementById("btn-zoom-in").addEventListener("click", () => zoomAt(1 / 1.28));
+    document.getElementById("btn-zoom-out").addEventListener("click", () => zoomAt(1.28));
+    document.getElementById("btn-fit-all").addEventListener("click", () => fitBox(VIEW_ALL));
+    document.getElementById("btn-fit-main").addEventListener("click", () => fitBox(VIEW_MAIN));
+    document.getElementById("btn-fit-adu").addEventListener("click", () => fitBox(VIEW_ADU));
 
     document.getElementById("btn-layer-site").addEventListener("click", e => {
       state.showSite = !state.showSite;
@@ -867,64 +920,118 @@
       applyFloorVisibility();
     });
 
-    // Pan, Wheel Zoom & Live RF Cursor Probe
+    // Pointer Pan, Touch Pinch-Zoom, Wheel Zoom & Live RF Cursor Probe
     const frame = document.getElementById("map-frame");
     const probe = document.getElementById("cursor-probe");
-    let dragging = false, startClient = null, startVb = null;
+    let isPanning = false, wasDragging = false, panStart = null, panStartVb = null, pinchDist = null;
 
-    frame.addEventListener("mousedown", e => {
-      if (e.target.closest(".bottom-dock") || e.target.closest(".st-pin") || e.target.closest(".ap-pin")) return;
-      dragging = true;
-      frame.classList.add("panning");
-      startClient = { x: e.clientX, y: e.clientY };
-      startVb = { ...state.vb };
+    frame.addEventListener("pointerdown", e => {
+      if (e.target.closest(".bottom-dock")) return;
+      if (e.button !== 0 && e.button !== 1) return;
+      isPanning = true;
+      wasDragging = false;
+      panStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+      panStartVb = { ...state.vb };
     });
-    window.addEventListener("mousemove", e => {
-      if (!dragging) return;
-      const rect = frame.getBoundingClientRect();
-      state.vb.x = startVb.x - ((e.clientX - startClient.x) / rect.width) * startVb.w;
-      state.vb.y = startVb.y - ((e.clientY - startClient.y) / rect.height) * startVb.h;
-      applyViewBox();
-    });
-    window.addEventListener("mouseup", () => {
-      dragging = false;
-      frame.classList.remove("panning");
-    });
-    frame.addEventListener("wheel", e => {
-      e.preventDefault();
-      const p = svgPointFromClient(e.clientX, e.clientY);
-      const factor = e.deltaY < 0 ? 0.86 : 1.16;
-      const nw = Math.max(420, Math.min(2800, state.vb.w * factor));
-      const nh = nw * (VIEW_ALL.h / VIEW_ALL.w);
-      state.vb.x = p.x - ((p.x - state.vb.x) / state.vb.w) * nw;
-      state.vb.y = p.y - ((p.y - state.vb.y) / state.vb.h) * nh;
-      state.vb.w = nw; state.vb.h = nh;
-      applyViewBox();
-    }, { passive: false });
 
-    frame.addEventListener("mousemove", e => {
-      if (dragging || e.target.closest(".bottom-dock")) { probe.style.display = "none"; return; }
-      const p = svgPointFromClient(e.clientX, e.clientY);
+    frame.addEventListener("pointermove", e => {
+      if (isPanning && panStart) {
+        const dx = e.clientX - panStart.x;
+        const dy = e.clientY - panStart.y;
+        if (!wasDragging && Math.hypot(dx, dy) > 4) {
+          wasDragging = true;
+          frame.classList.add("panning");
+          probe.style.display = "none";
+          try { frame.setPointerCapture(panStart.pointerId); } catch (_) {}
+        }
+        if (wasDragging) {
+          const rect = frame.getBoundingClientRect();
+          state.vb.x = panStartVb.x - (dx / Math.max(1, rect.width)) * panStartVb.w;
+          state.vb.y = panStartVb.y - (dy / Math.max(1, rect.height)) * panStartVb.h;
+          applyViewBox();
+          return;
+        }
+      }
+
+      if (e.pointerType === "touch" || e.target.closest(".bottom-dock")) {
+        probe.style.display = "none";
+        return;
+      }
+      const p = screenToWorld(e.clientX, e.clientY);
       if (p.x < FIELD_BOX.x || p.x > FIELD_BOX.x + FIELD_BOX.w || p.y < FIELD_BOX.y || p.y > FIELD_BOX.y + FIELD_BOX.h) {
-        probe.style.display = "none"; return;
+        probe.style.display = "none";
+        return;
       }
       const res = evalPoint(p.x, p.y, state.floor, cachedAPs);
       const rect = frame.getBoundingClientRect();
       probe.style.display = "block";
       probe.style.left = `${Math.min(rect.width - 210, Math.max(8, e.clientX - rect.left + 14))}px`;
       probe.style.top = `${Math.max(8, e.clientY - rect.top - 52)}px`;
-      const spd = res.mbps >= 1000 ? `${(res.mbps/1000).toFixed(1)} Gbps` : `${res.mbps} Mbps`;
+      const spd = res.mbps >= 1000 ? `${(res.mbps / 1000).toFixed(1)} Gbps` : `${res.mbps} Mbps`;
       probe.innerHTML = `
         <div><span class="probe-db">${res.chosenRssi.toFixed(0)} dBm</span> · <strong>${spd}</strong> (${res.chosenAp ? res.chosenAp.code : "—"})</div>
         <div style="opacity:0.84">6G ${res.r6.toFixed(0)} · 5G ${res.r5.toFixed(0)} · 2.4G ${res.r24.toFixed(0)} dBm</div>
       `;
     });
+
+    const endPan = e => {
+      if (!isPanning) return;
+      isPanning = false;
+      frame.classList.remove("panning");
+      try { frame.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    frame.addEventListener("pointerup", endPan);
+    frame.addEventListener("pointercancel", endPan);
     frame.addEventListener("mouseleave", () => { probe.style.display = "none"; });
+
+    // Mouse wheel & trackpad scroll/pinch zoom to cursor
+    frame.addEventListener("wheel", e => {
+      if (e.target.closest(".bottom-dock")) return;
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 1.13 : 1 / 1.13;
+      zoomAt(factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    // Two-finger touch pinch zoom
+    frame.addEventListener("touchstart", e => {
+      if (e.touches.length === 2) {
+        pinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+
+    frame.addEventListener("touchmove", e => {
+      if (e.touches.length === 2 && pinchDist) {
+        e.preventDefault();
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        zoomAt(pinchDist / Math.max(1, d), midX, midY);
+        pinchDist = d;
+      }
+    }, { passive: false });
+
+    frame.addEventListener("touchend", () => { pinchDist = null; });
+
+    // Keyboard zoom & reset (+ / - / 0)
+    window.addEventListener("keydown", e => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key === "=" || e.key === "+") zoomAt(1 / 1.25);
+      else if (e.key === "-" || e.key === "_") zoomAt(1.25);
+      else if (e.key === "0") fitBox(state.floor === "second" ? VIEW_MAIN : VIEW_ALL);
+    });
+
+    window.addEventListener("resize", () => fitBox(state.vb));
   }
 
   mountVectorLayers();
   applyFloorVisibility();
-  applyViewBox();
+  fitBox(VIEW_ALL);
   renderControls();
   wireEvents();
   updateAll();

@@ -402,6 +402,7 @@ select.zone-select {
   overflow: hidden;
   cursor: grab;
   user-select: none;
+  touch-action: none;
 }
 .map-frame.panning { cursor: grabbing; }
 
@@ -428,8 +429,9 @@ select.zone-select {
 #plan-svg .f-tint  { fill: var(--v-tint); }
 #plan-svg .f-elec  { fill: var(--v-elec); }
 
-/* Keep CAD floorplan text wipeouts transparent over the audio field so no boxes punch through */
-#slot-first.audio-under .f-paper {
+/* Keep CAD floorplan text wipeouts transparent over the RF field so no boxes punch through */
+#slot-first.audio-under .f-paper,
+#slot-second.audio-under .f-paper {
   fill: none;
 }
 
