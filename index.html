@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Austin Residence — Whole-Home WiFi 7 &amp; Cat6A Ethernet Simulator</title>
+  <meta name="description" content="True-scale pure-vector CAD floorplan (A2.0 + A2.1 + A1.0 + E1.0) with live 6 GHz / 5 GHz / 2.4 GHz RF propagation heatmaps, AP configuration comparisons, and pre-drywall Cat6A Ethernet wiring &amp; cost planner." />
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <style>
+    .floor-switch { display: inline-flex; gap: 4px; background: var(--bg-soft); padding: 3px; border-radius: 8px; border: 1px solid var(--line); }
+    .floor-btn { border: 0; background: transparent; color: var(--ink-secondary); font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 6px; cursor: pointer; transition: all 0.14s ease; }
+    .floor-btn[data-active="true"] { background: var(--accent); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.16); }
+    .ap-pill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .ap-toggle-chip { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg-soft); font-size: 11px; cursor: pointer; user-select: none; }
+    .ap-toggle-chip[data-on="true"] { border-color: var(--emerald); background: var(--emerald-soft); }
+    .ap-toggle-chip strong { font-size: 11px; color: var(--ink); }
+    .ap-toggle-chip span { font-size: 10px; color: var(--ink-secondary); display: block; }
+    .decision-callout { background: var(--amber-soft); border: 1px solid var(--amber); border-radius: 8px; padding: 8px 10px; font-size: 11px; color: var(--ink); line-height: 1.45; margin-top: 8px; }
+    .decision-callout strong { color: var(--amber); }
+    .badge-inline { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; vertical-align: middle; }
+    .badge-wired { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-mesh { background: var(--danger-soft); color: var(--danger); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-kicker">Sheets A2.0 · A2.1 · A1.0 · E1.0 — Pure Vector CAD + Live 3D RF Propagation</div>
+      <h1>Whole-Home WiFi 7 &amp; Pre-Drywall Cat6A Ethernet Planner</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="pill-stat"><span>Active APs:</span> <strong id="top-ap-count">5</strong></div>
+      <div class="pill-stat"><span>Cat6A Drops:</span> <strong id="top-drop-count">15</strong></div>
+      <div class="pill-stat"><span>Est. Wiring:</span> <strong id="top-wiring-cost">$2,750–$3,950</strong></div>
+      <div class="theme-picker" role="group" aria-label="Vector Display Theme">
+        <button class="theme-swatch swatch-paper active" data-theme="paper" title="Drafting Paper Theme"></button>
+        <button class="theme-swatch swatch-white" data-theme="white" title="Studio White Theme"></button>
+        <button class="theme-swatch swatch-blueprint" data-theme="blueprint" title="Architectural Blueprint Theme"></button>
+        <button class="theme-swatch swatch-dark" data-theme="dark" title="Dark CAD Studio Theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT SIDEBAR: CONFIG PRESETS, AP TOGGLES, HUB & ETHERNET TIERS -->
+    <aside class="panel-stack">
+      <section class="card">
+        <h2 class="card-title">1. WiFi Configuration Preset</h2>
+        <div id="config-options" class="opt-grid"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">2. Individual AP Toggles</h2>
+        <div style="font-size:11px; color:var(--ink-secondary);">Toggle any ceiling/outdoor AP to inspect live signal drop-off across walls, brick &amp; floors.</div>
+        <div id="ap-toggles" class="ap-pill-grid"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">3. Network Hub &amp; Backhaul</h2>
+        <div class="seg-row cols-2" id="hub-mode-row">
+          <button class="seg-btn" data-hub="mudroom" data-active="true">Mud Room (Cond.)</button>
+          <button class="seg-btn" data-hub="garage" data-active="false">Garage Shared Wall</button>
+        </div>
+        <div class="decision-callout" id="hub-decision-note">
+          <strong>Open Decision:</strong> Confirm with cabinet maker whether an upper Mud Room cabinet bay can house a compact 6U rack (conditioned air for switch/UPS/NAS), or place rack on Garage side of the shared wall and keep NAS indoors at the Office or Game Room desk.
+        </div>
+        <div style="margin-top:8px">
+          <label class="toggle-row">
+            <span>
+              <strong>Show Cat6A Cable Runs from Hub</strong>
+              <span class="toggle-sub">Visualizes home-run topology (&lt;85 ft max)</span>
+            </span>
+            <input id="chk-cables" type="checkbox" class="switch" checked />
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>Show Wall Ethernet &amp; Conduit Pins</strong>
+              <span class="toggle-sub">Desks, TVs/WiiM, Doorbells &amp; ADU 1" Conduit</span>
+            </span>
+            <input id="chk-drops" type="checkbox" class="switch" checked />
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">4. Pre-Drywall Ethernet Tiers</h2>
+        <div>
+          <label class="toggle-row">
+            <span>
+              <strong>Tier 1: Workstations (4 drops)</strong>
+              <span class="toggle-sub">Office (×2) + Game Room Dual Desk (×2)</span>
+            </span>
+            <input id="chk-tier1" type="checkbox" class="switch" checked />
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>Tier 2: TVs &amp; WiiM Audio (5 drops)</strong>
+              <span class="toggle-sub">LIV-TV1 (×2), GAM-TV1, PAT-TV1, AD-LIV-TV2</span>
+            </span>
+            <input id="chk-tier2" type="checkbox" class="switch" checked />
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>Optional Tier 3: Bedrooms (+2 drops)</strong>
+              <span class="toggle-sub">Primary Bdrm + AD-BED-TV1 (+$325–$475)</span>
+            </span>
+            <input id="chk-tier3" type="checkbox" class="switch" />
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>Optional Tier 4: Soffit PoE Cams (+4)</strong>
+              <span class="toggle-sub">4× exterior soffit blank plates (+$700–$1,000)</span>
+            </span>
+            <input id="chk-tier4" type="checkbox" class="switch" />
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER STAGE: PURE VECTOR FLOORPLAN + LIVE RF HEATMAP + ETHERNET OVERLAY -->
+    <section class="stage-card">
+      <div class="stage-toolbar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="floor-switch" id="floor-switch">
+            <button class="floor-btn" data-floor="first" data-active="true">1st Floor + ADU + Pool</button>
+            <button class="floor-btn" data-floor="second" data-active="false">2nd Floor (Primary &amp; Game)</button>
+          </div>
+          <div class="band-tabs" id="band-tabs">
+            <button class="band-btn" data-band="best" data-active="true">Best Band (dBm)</button>
+            <button class="band-btn" data-band="6g" data-active="false">6 GHz (WiFi 7)</button>
+            <button class="band-btn" data-band="5g" data-active="false">5 GHz (Primary)</button>
+            <button class="band-btn" data-band="24g" data-active="false">2.4 GHz (IoT / Range)</button>
+          </div>
+        </div>
+        <div style="font-size:11.5px; color:var(--ink-secondary);">
+          Drag to pan · Scroll to zoom · Click any room pin to inspect RSSI &amp; throughput
+        </div>
+      </div>
+
+      <div id="map-frame" class="map-frame">
+        <svg id="plan-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+          <defs id="plan-defs"></defs>
+          <defs id="wifi-defs"></defs>
+          <g id="world-root">
+            <g id="slot-site" class="plan-layer mode-underlay visible"></g>
+            <g id="slot-wifi">
+              <image id="wifi-field-img" x="120" y="340" width="2180" height="900" preserveAspectRatio="none" style="opacity:0.62;" />
+            </g>
+            <g id="slot-first" class="plan-layer visible audio-under"></g>
+            <g id="slot-second" class="plan-layer mode-ghost"></g>
+            <g id="slot-elec1" class="plan-layer mode-elec-overlay"></g>
+            <g id="slot-elec2" class="plan-layer mode-elec-overlay"></g>
+            <g id="slot-wifi-overlay"></g>
+          </g>
+        </svg>
+
+        <!-- True North Compass Badge -->
+        <div class="compass-badge" title="True North points right (+10° clockwise): Courtyard = East, Entry = North, ADU = South, Pecan Trees = West">
+          <svg width="24" height="24" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45" />
+            <g transform="rotate(100 18 18)">
+              <polygon points="18,4 22.5,21 18,17.5 13.5,21" fill="currentColor" />
+            </g>
+            <text x="31" y="22.5" font-size="7.5" font-weight="800" font-family="monospace" fill="currentColor" text-anchor="middle">N</text>
+          </svg>
+          <div class="compass-meta">
+            <span class="compass-sheet" id="compass-sheet-lbl">A2.0 · 1ST FLOOR + ADU + POOL</span>
+            <span class="compass-scale">1/4" = 1'-0" · PURE VECTOR</span>
+          </div>
+        </div>
+
+        <!-- Bottom CAD Zoom & Layer Dock -->
+        <div class="bottom-dock" role="toolbar" aria-label="Floorplan & Layer Controls">
+          <button id="btn-zoom-out" class="dock-btn" type="button" title="Zoom Out">−</button>
+          <span id="zoom-readout" style="font-family:var(--font-mono); font-size:11px; min-width:38px; text-align:center;">100%</span>
+          <button id="btn-zoom-in" class="dock-btn" type="button" title="Zoom In">+</button>
+          <button id="btn-fit-all" class="dock-btn" type="button" title="Zoom to Full 116-ft Property (ADU → Main)">Full Property</button>
+          <button id="btn-fit-main" class="dock-btn" type="button" title="Zoom to Main Residence + Pool">Main + Pool</button>
+          <button id="btn-fit-adu" class="dock-btn" type="button" title="Zoom to ADU + Carport + Garage">ADU &amp; Garage</button>
+          <div class="dock-sep"></div>
+          <button id="btn-layer-site" class="dock-btn active" type="button" title="Toggle Site Plan & Pool Underlay (A1.0)">Site &amp; Pool</button>
+          <button id="btn-layer-elec" class="dock-btn" type="button" title="Toggle Electrical Overlay (E1.0 / E1.2)">Electrical</button>
+          <button id="btn-layer-ghost" class="dock-btn" type="button" title="Toggle Adjacent Floor Ghost Overlay">Other Floor Ghost</button>
+        </div>
+
+        <div id="cursor-probe" class="cursor-probe"></div>
+      </div>
+
+      <div class="legend-bar">
+        <div class="gradient-scale">
+          <span id="legend-min">-85 dBm (Weak)</span>
+          <div id="legend-ramp" class="gradient-ramp"></div>
+          <span id="legend-max">-35 dBm (Peak)</span>
+        </div>
+        <label class="opacity-ctrl">
+          <span>Heatmap Intensity</span>
+          <input id="opacity-slider" type="range" min="0" max="90" value="62" />
+          <span id="opacity-val" style="font-family:var(--font-mono); min-width:30px;">62%</span>
+        </label>
+      </div>
+      <div id="legend-note" style="font-size:11.5px; font-weight:600; color:var(--ink);"></div>
+
+      <div>
+        <div style="font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-muted);">
+          Quick Jump — Click Any Test Station:
+        </div>
+        <div id="station-chips" class="station-list"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: LIVE SIGNAL INSPECTOR, COVERAGE SCORECARD & PRE-DRYWALL BOM -->
+    <aside class="panel-stack right-panel">
+      <section class="card" id="station-card"></section>
+      <section class="card" id="coverage-summary-card"></section>
+      <section class="card" id="bom-card"></section>
+    </aside>
+  </main>
+
+  <script src="layers/plan-data.js?v=1"></script>
+  <script src="layers/elec-inventory.js?v=1"></script>
+  <script src="layers/windows-data.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
