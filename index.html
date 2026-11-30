@@ -56,26 +56,34 @@
       </section>
 
       <section class="card">
-        <h2 class="card-title">3. Network Hub &amp; Backhaul</h2>
-        <div class="seg-row cols-2" id="hub-mode-row">
-          <button class="seg-btn" data-hub="mudroom" data-active="true">Mud Room (Cond.)</button>
-          <button class="seg-btn" data-hub="garage" data-active="false">Garage Shared Wall</button>
+        <h2 class="card-title">3. Network Hub &amp; Smurf-Tube Conduit</h2>
+        <div class="seg-row cols-3" id="hub-mode-row">
+          <button class="seg-btn" data-hub="mudroom" data-active="true">Mud Room</button>
+          <button class="seg-btn" data-hub="garage" data-active="false">Garage Wall</button>
+          <button class="seg-btn" data-hub="closet107" data-active="false">Closet 107</button>
         </div>
         <div class="decision-callout" id="hub-decision-note">
-          <strong>Open Decision:</strong> Confirm with cabinet maker whether an upper Mud Room cabinet bay can house a compact 6U rack (conditioned air for switch/UPS/NAS), or place rack on Garage side of the shared wall and keep NAS indoors at the Office or Game Room desk.
+          <strong>Open Decision:</strong> Confirm whether an upper Mud Room cabinet bay can house a compact 6U rack (conditioned air), use the Garage shared wall (keep NAS indoors), or use Under-Stair Closet 107 (from Nov 12 Conduit PDF — verify 2'×6'-8" sloped door clearance).
         </div>
         <div style="margin-top:8px">
           <label class="toggle-row">
             <span>
-              <strong>Show Cat6A Cable Runs from Hub</strong>
+              <strong>Smurf-Tube (1"/1.5"/2" ENT) &amp; Pre-Slab PVC</strong>
+              <span class="toggle-sub">No-attic house: risers, carport PVC, floor boxes &amp; EV</span>
+            </span>
+            <input id="chk-conduit" type="checkbox" class="switch" checked />
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>Show Cat6A Home-Run Paths</strong>
               <span class="toggle-sub">Visualizes home-run topology (&lt;85 ft max)</span>
             </span>
             <input id="chk-cables" type="checkbox" class="switch" checked />
           </label>
           <label class="toggle-row">
             <span>
-              <strong>Show Wall Ethernet &amp; Conduit Pins</strong>
-              <span class="toggle-sub">Desks, TVs/WiiM, Doorbells &amp; ADU 1" Conduit</span>
+              <strong>Show Wall Ethernet &amp; Camera Pins</strong>
+              <span class="toggle-sub">Desks, TVs/WiiM, Doorbells &amp; Soffit PoE</span>
             </span>
             <input id="chk-drops" type="checkbox" class="switch" checked />
           </label>
@@ -178,6 +186,7 @@
           <button id="btn-fit-main" class="dock-btn" type="button" title="Zoom to Main Residence + Pool">Main + Pool</button>
           <button id="btn-fit-adu" class="dock-btn" type="button" title="Zoom to ADU + Carport + Garage">ADU &amp; Garage</button>
           <div class="dock-sep"></div>
+          <button id="btn-layer-conduit" class="dock-btn active" type="button" title="Toggle Smurf-Tube (ENT) & Pre-Slab Sch 40 PVC Conduit Overlay">Smurf-Tube / PVC</button>
           <button id="btn-layer-site" class="dock-btn active" type="button" title="Toggle Site Plan & Pool Underlay (A1.0)">Site &amp; Pool</button>
           <button id="btn-layer-elec" class="dock-btn" type="button" title="Toggle Electrical Overlay (E1.0 / E1.2)">Electrical</button>
           <button id="btn-layer-ghost" class="dock-btn" type="button" title="Toggle Adjacent Floor Ghost Overlay">Other Floor Ghost</button>
@@ -216,9 +225,9 @@
     </aside>
   </main>
 
-  <script src="layers/plan-data.js?v=2"></script>
-  <script src="layers/elec-inventory.js?v=2"></script>
-  <script src="layers/windows-data.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="layers/plan-data.js?v=3"></script>
+  <script src="layers/elec-inventory.js?v=3"></script>
+  <script src="layers/windows-data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

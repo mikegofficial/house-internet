@@ -29,7 +29,7 @@
       name: "Mud Room Hub (Conditioned)",
       short: "MUD HUB",
       x: 1190, y: 560, floor: "first",
-      note: "Conditioned 72°F indoor air (ideal for PoE switch, UPS & NAS longevity); dead-center of the 116-ft lot so every Cat6A run is under 85 ft."
+      note: "Conditioned 72°F indoor air (ideal for PoE switch, UPS & NAS longevity); dead-center of the 116-ft lot so every Cat6A run is under 85 ft, right next to the Garage/Carport trunk."
     },
     garage: {
       id: "garage",
@@ -37,46 +37,53 @@
       short: "GAR HUB",
       x: 1132, y: 560, floor: "first",
       note: "Same shared wall on the insulated Garage side — identical cable lengths and zero Mud Room cabinet space used. Keep NAS indoors at Office or Game Room 10GbE wall drop if garage exceeds ~90°F."
+    },
+    closet107: {
+      id: "closet107",
+      name: "Under-Stair Closet 107 (Nov 12 Conduit PDF)",
+      short: "HUB 107",
+      x: 2045, y: 825, floor: "first",
+      note: "Original hub from Nov 12 Smurf-Tube PDF — conditioned, closest to North street ISP fiber entry & stair chase to 2F, but verify 2'-0\" × 6'-8\" sloped door clearance before committing."
     }
   };
 
-  // ---- ACCESS POINTS (CALIBRATED TO FLOORPLAN) ----
+  // ---- ACCESS POINTS (CALIBRATED TO FLOORPLAN — ALL IN 1" ENT SMURF TUBE) ----
   const AP_DEFS = [
     {
       id: "ap1", code: "AP-1", name: "1st Fl Living / Entry",
-      short: "Living / Entry", floor: "first", outdoor: false,
+      short: "Living / Entry", floor: "first", outdoor: false, ent: '1" ENT',
       x: 1860, y: 710, model: "UniFi U7 Pro XG", price: 199,
-      desc: "10' ceiling at Living Room / Entry archway junction. Covers Living, Kitchen, Dining, Office & Reading Nook."
+      desc: "10' ceiling ring w/ 1\" ENT smurf tube at Living / Entry archway junction. Covers Living, Kitchen, Dining, Office & Reading Nook."
     },
     {
       id: "ap2", code: "AP-2", name: "2nd Fl Game Room",
-      short: "Game Room (2F)", floor: "second", outdoor: false,
+      short: "Game Room (2F)", floor: "second", outdoor: false, ent: '1" ENT',
       x: 2035, y: 695, model: "UniFi U7 Pro XG", price: 199,
-      desc: "9' ceiling in Game Room. Staggered ~19 ft north of AP-1; blankets Game Room dual desks, Bath 2, Laundry & spills into Office."
+      desc: "9' ceiling ring w/ 1\" ENT to 2F Riser Box. Staggered ~19 ft north of AP-1; blankets Game Room dual desks, Bath 2 & Laundry."
     },
     {
       id: "ap3", code: "AP-3", name: "2nd Fl Primary Entry",
-      short: "Primary (2F)", floor: "second", outdoor: false,
+      short: "Primary (2F)", floor: "second", outdoor: false, ent: '1" ENT',
       x: 1455, y: 755, model: "UniFi U7 Pro XG", price: 199,
-      desc: "Flat 9' ceiling near Door 209/207 (avoids angled vaulted ceiling). Blankets Primary Bed, Primary Closet & Bath 3."
+      desc: "Flat 9' ceiling ring w/ 1\" ENT near Door 209/207 (avoids angled vaulted ceiling). Blankets Primary Bed, Primary Closet & Bath 3."
     },
     {
       id: "ap4", code: "AP-4", name: "Patio & Pool Outdoor",
-      short: "Pool / Patio (Ext)", floor: "first", outdoor: true,
+      short: "Pool / Patio (Ext)", floor: "first", outdoor: true, ent: '1" ENT',
       x: 1388, y: 922, aim: Math.PI * 0.36, model: "UniFi U7 Outdoor", price: 199,
-      desc: "IPX6 directional/omni AP on Screened Patio east soffit — bypasses brick & Low-E glass to blanket Patio, Pool & East Courtyard."
+      desc: "IPX6 directional/omni AP w/ 1\" ENT on Screened Patio east soffit — bypasses brick & Low-E glass to blanket Patio, Pool & Courtyard."
     },
     {
       id: "ap5", code: "AP-5", name: "ADU Living Ceiling",
-      short: "ADU (Tom)", floor: "first", outdoor: false,
+      short: "ADU (Tom)", floor: "first", outdoor: false, ent: '1" ENT',
       x: 345, y: 735, model: "UniFi U7 Pro XG", price: 199,
-      desc: "10' ceiling in ADU Living via Cat6A across the 13' covered carport breezeway. Full 6 GHz across 607 SF ADU + Carport."
+      desc: "10' ceiling ring w/ 1\" ENT to ADU Hub 304 (fed via 1.5\" Sch 40 PVC across 13' carport). Full 6 GHz across 607 SF ADU."
     },
     {
       id: "ap6", code: "AP-6", name: "2-Car Garage (Pre-Wire)",
-      short: "Garage (Opt)", floor: "first", outdoor: false,
+      short: "Garage (Opt)", floor: "first", outdoor: false, ent: '1" ENT',
       x: 945, y: 715, model: "UniFi U7 Pro (Optional)", price: 189,
-      desc: "Pre-wired behind a blank ceiling plate now; only buy AP hardware if EV charger / workbench / garage cams need dedicated 6 GHz."
+      desc: "Pre-wired 1\" ENT ceiling ring behind a blank plate now; only buy AP hardware if EV charger / workbench need dedicated 6 GHz."
     }
   ];
 
@@ -120,27 +127,27 @@
     }
   };
 
-  // ---- WALL ETHERNET DROPS BY TIER ----
+  // ---- WALL ETHERNET & SMURF-TUBE DROPS BY TIER ----
   const ETHERNET_DROPS = [
-    // Tier 1: Workstations
-    { id: "OFF-NET1", tier: 1, floor: "first",  x: 2090, y: 540, qty: 2, label: "Office Desk (×2)", note: "Dual Cat6A in 1 box for workstation + optional indoor NAS" },
-    { id: "GAM-DSK1", tier: 1, floor: "second", x: 1990, y: 830, qty: 2, label: "Game Dual Desk (×2)", note: "Dual Cat6A along stair-wall built-in desk" },
-    // Tier 2: TVs & WiiM Audio
-    { id: "LIV-TV1",  tier: 2, floor: "first",  x: 1807, y: 558, qty: 2, label: "LIV-TV1 + WiiM (×2)", note: "TV/Apple TV + WiiM Amp Ultra wired Ethernet" },
-    { id: "GAM-TV1",  tier: 2, floor: "second", x: 2066, y: 558, qty: 1, label: "GAM-TV1 (×1)", note: "Hi/Lo TV wall Ethernet drop" },
-    { id: "PAT-TV1",  tier: 2, floor: "first",  x: 1185, y: 792, qty: 1, label: "PAT-TV1 (×1)", note: "Screened Patio TV & optional WiiM Amp Pro" },
-    { id: "AD-LIV-TV2", tier: 2, floor: "first", x: 350, y: 935, qty: 1, label: "AD-LIV-TV2 (×1)", note: "ADU Living TV / local 5-port switch drop" },
-    // Existing plan doorbell drops (verify home-run to hub)
-    { id: "EXT-NET1", tier: 0, floor: "first",  x: 2310, y: 797, qty: 0, label: "EXT-NET1 (On Plan)", note: "Front doorbell Cat6 — verify home-run to Mud Room hub" },
-    { id: "AD-LIV-NET1", tier: 0, floor: "first", x: 459, y: 960, qty: 0, label: "AD-LIV-NET1 (On Plan)", note: "ADU doorbell Cat6 — verify home-run to Mud Room hub" },
-    // Tier 3 (Optional): Bedrooms
-    { id: "PRM-TV1",  tier: 3, floor: "second", x: 1185, y: 775, qty: 1, label: "Primary Bed (×1)", note: "Optional Tier 3 wall drop" },
-    { id: "AD-BED-TV1", tier: 3, floor: "first", x: 205, y: 470, qty: 1, label: "AD-BED-TV1 (×1)", note: "Optional Tier 3 ADU Bedroom drop" },
-    // Tier 4 (Optional): Exterior Soffit PoE Cameras
-    { id: "CAM-NE",   tier: 4, floor: "first",  x: 2255, y: 605, qty: 1, label: "Cam: Front Entry", note: "Optional Tier 4 soffit PoE blank plate" },
-    { id: "CAM-POOL", tier: 4, floor: "first",  x: 1960, y: 935, qty: 1, label: "Cam: East Pool", note: "Optional Tier 4 soffit PoE blank plate" },
-    { id: "CAM-CAR",  tier: 4, floor: "first",  x: 520,  y: 930, qty: 1, label: "Cam: Carport / ADU", note: "Optional Tier 4 soffit PoE blank plate" },
-    { id: "CAM-WEST", tier: 4, floor: "first",  x: 1155, y: 525, qty: 1, label: "Cam: West Driveway", note: "Optional Tier 4 soffit PoE blank plate" }
+    // Tier 1: Workstations (1" ENT)
+    { id: "OFF-NET1", tier: 1, floor: "first",  x: 2090, y: 540, qty: 2, ent: '1" ENT',   label: "Office Desk (×2)",    note: "1\" ENT wall drop + 1\" Slab PVC floor box (FB: DESK PWR+DATA)" },
+    { id: "GAM-DSK1", tier: 1, floor: "second", x: 1990, y: 830, qty: 2, ent: '2× 1" ENT',label: "Game Dual Desk (×2)", note: "2× 1\" ENT drops along stair-wall built-in desks to 2F Riser Box" },
+    // Tier 2: TVs & WiiM Audio (1.5" ENT at all TVs for fiber HDMI + Cat6A!)
+    { id: "LIV-TV1",  tier: 2, floor: "first",  x: 1807, y: 558, qty: 2, ent: '1.5" ENT', label: "LIV-TV1 + WiiM (×2)", note: "1.5\" ENT smurf tube (offset stud bay + putty pad on Bath 1 wall)" },
+    { id: "GAM-TV1",  tier: 2, floor: "second", x: 2066, y: 558, qty: 1, ent: '1.5" ENT', label: "GAM-TV1 (×1)",        note: "1.5\" ENT smurf tube (offset stud bay + putty pad on Bath 2 wall)" },
+    { id: "PAT-TV1",  tier: 2, floor: "first",  x: 1185, y: 792, qty: 1, ent: '1.5" ENT', label: "PAT-TV1 (×1)",        note: "1.5\" ENT smurf tube for Screened Patio TV & WiiM Amp Pro" },
+    { id: "AD-LIV-TV2", tier: 2, floor: "first", x: 350, y: 935, qty: 1, ent: '1.5" ENT', label: "AD-LIV-TV2 (×1)",     note: "1.5\" ENT smurf tube home-run to ADU Hub 304" },
+    // Existing plan doorbell drops (1" ENT)
+    { id: "EXT-NET1", tier: 0, floor: "first",  x: 2310, y: 797, qty: 0, ent: '1" ENT',   label: "EXT-NET1 (Doorbell)", note: "1\" ENT Front Doorbell Cat6 — verify home-run to Main Hub" },
+    { id: "AD-LIV-NET1", tier: 0, floor: "first", x: 459, y: 960, qty: 0, ent: '1" ENT',  label: "AD-LIV-NET1 (ADU DB)",note: "1\" ENT ADU Doorbell Cat6 — home-run to ADU Hub 304" },
+    // Tier 3 (Optional): Bedrooms (1.5" ENT at TVs)
+    { id: "PRM-TV1",  tier: 3, floor: "second", x: 1320, y: 904, qty: 1, ent: '1.5" ENT', label: "Primary TV (×1)",     note: "1.5\" ENT smurf tube at Primary south TV wall" },
+    { id: "AD-BED-TV1", tier: 3, floor: "first", x: 205, y: 470, qty: 1, ent: '1.5" ENT', label: "AD-BED-TV1 (×1)",     note: "1.5\" ENT smurf tube to ADU Hub 304" },
+    // Tier 4 (Optional): Exterior Soffit PoE Cameras (1" ENT)
+    { id: "CAM-NE",   tier: 4, floor: "first",  x: 2255, y: 605, qty: 1, ent: '1" ENT',   label: "Cam: Front Eave",     note: "1\" ENT soffit PoE blank plate w/ pull string" },
+    { id: "CAM-POOL", tier: 4, floor: "first",  x: 1960, y: 935, qty: 1, ent: '1" ENT',   label: "Cam: East Pool",      note: "1\" ENT soffit PoE blank plate (>=6' from pool water)" },
+    { id: "CAM-CAR",  tier: 4, floor: "first",  x: 520,  y: 930, qty: 1, ent: '1" ENT',   label: "Cam: Carport / ADU",  note: "1\" ENT soffit PoE blank plate" },
+    { id: "CAM-WEST", tier: 4, floor: "first",  x: 1155, y: 525, qty: 1, ent: '1" ENT',   label: "Cam: West Driveway",  note: "1\" ENT soffit PoE blank plate" }
   ];
 
   // ---- TEST STATIONS (BOTH FLOORS + OUTDOORS) ----
@@ -226,6 +233,7 @@
     floor: "first",
     band: "best",
     selectedStation: "pool",
+    showConduit: true,
     showCables: true,
     showDrops: true,
     tier1: true,
@@ -532,30 +540,123 @@
     document.getElementById("legend-note").textContent = notes[state.band];
   }
 
-  // ---- SVG OVERLAY: HUB, CAT6A RUNS, APs, WALL DROPS & TEST STATIONS ----
+  // ---- SVG OVERLAY: HUB, SMURF-TUBE / PVC CONDUITS, CAT6A RUNS, APs, DROPS & STATIONS ----
   function renderOverlay(activeAPs) {
     const hub = HUBS[state.hub];
     const cfg = CONFIGS[state.config];
     const fl = state.floor;
+    const aduHub = { x: 345, y: 580 };
+    const riser2F = { x: 1720, y: 835 };
     let html = "";
 
-    // 1. Cat6A home-run cable lines from Hub
+    // 0. SMURF-TUBE (ENT) & PRE-SLAB SCHEDULE 40 PVC BACKBONE OVERLAY
+    if (state.showConduit) {
+      if (fl === "first") {
+        html += `
+          <!-- Pre-Slab / Trench Sch 40 PVC (Purple Bold Dashed — MUST SET BEFORE CONCRETE POUR!) -->
+          <path d="M 2295 725 L ${hub.x} ${hub.y}" fill="none" stroke="#7c3aed" stroke-width="4.2" stroke-dasharray="9,5" opacity="0.9" />
+          <text x="${(2295 + hub.x) / 2}" y="${(725 + hub.y) / 2 - 12}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#6d28d9" paint-order="stroke" stroke="#ffffff" stroke-width="4">1.25" PVC ISP Fiber Entry</text>
+
+          <!-- 1.5" ENT Ceiling Trunk (Main -> Garage) + 1.5" Slab/Trench PVC Across 13' Carport -> ADU Hub 304 -->
+          <path d="M ${hub.x} ${hub.y} L 740 615" fill="none" stroke="#ea580c" stroke-width="3.8" opacity="0.82" />
+          <text x="${(hub.x + 740) / 2}" y="596" text-anchor="middle" font-size="11" font-weight="800" fill="#c2410c" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">1.5" ENT Garage Trunk</text>
+
+          <path d="M 740 615 L 502 615 L ${aduHub.x} ${aduHub.y}" fill="none" stroke="#7c3aed" stroke-width="4.6" stroke-dasharray="8,5" opacity="0.92" />
+          <text x="620" y="600" text-anchor="middle" font-size="11.5" font-weight="800" fill="#6d28d9" paint-order="stroke" stroke="#ffffff" stroke-width="4">1.5" Slab PVC (13' Carport — Pre-Pour!)</text>
+
+          <!-- 1.25" PVC ADU Resale Separate-ISP Stub -->
+          <line x1="505" y1="580" x2="${aduHub.x}" y2="${aduHub.y}" stroke="#7c3aed" stroke-width="3.8" stroke-dasharray="6,4" opacity="0.9" />
+          <text x="442" y="566" text-anchor="middle" font-size="10.5" font-weight="800" fill="#6d28d9" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">1.25" ADU ISP Stub</text>
+
+          <!-- 2x 2" Vertical Riser to 2nd Floor Pull Box -->
+          <path d="M ${hub.x} ${hub.y} L ${riser2F.x} ${riser2F.y}" fill="none" stroke="#d97706" stroke-width="4.5" stroke-dasharray="11,5" opacity="0.88" />
+          <g transform="translate(${riser2F.x}, ${riser2F.y})">
+            <rect x="-46" y="-15" width="92" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2.4" />
+            <text x="0" y="-1" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">2× 2" RISER UP</text>
+            <text x="0" y="10" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400e">To 2F Pull Box</text>
+          </g>
+
+          <!-- Pre-Pour Under-Slab Floor Boxes (Office Desk, Island, Sofa) -->
+          <path d="M ${hub.x} ${hub.y} Q 1680 470 2065 495" fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6,4" opacity="0.72" />
+          <g transform="translate(2065, 462)">
+            <rect x="-54" y="-11" width="108" height="22" rx="4" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8" />
+            <text x="0" y="4" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">FB: 1" Slab PVC+Pwr</text>
+          </g>
+          <g transform="translate(1535, 765)">
+            <rect x="-48" y="-10" width="96" height="20" rx="4" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5" />
+            <text x="0" y="3.5" text-anchor="middle" font-size="9" font-weight="800" fill="#6d28d9">Island Slab PVC</text>
+          </g>
+          <g transform="translate(1795, 832)">
+            <rect x="-44" y="-10" width="88" height="20" rx="4" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5" />
+            <text x="0" y="3.5" text-anchor="middle" font-size="9" font-weight="800" fill="#6d28d9">Sofa Floor Box</text>
+          </g>
+
+          <!-- EV 1" EMT/PVC Charger Stubs -->
+          <g transform="translate(815, 845)">
+            <rect x="-40" y="-11" width="80" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+            <text x="0" y="4" text-anchor="middle" font-size="9.5" font-weight="800" fill="#047857">EV 1" Conduit</text>
+          </g>
+          <g transform="translate(690, 845)">
+            <rect x="-44" y="-11" width="88" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+            <text x="0" y="4" text-anchor="middle" font-size="9.5" font-weight="800" fill="#047857">Carport EV 1"</text>
+          </g>
+
+          <!-- ADU Sub-Hub (Closet 304 — 28" Cabinet + 120V Power) -->
+          <g transform="translate(${aduHub.x}, ${aduHub.y})">
+            <rect x="-44" y="-17" width="88" height="34" rx="6" fill="#1e1b4b" stroke="#a855f7" stroke-width="2.4" />
+            <text x="0" y="-2" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e9d5ff">ADU HUB 304</text>
+            <text x="0" y="10" text-anchor="middle" font-size="8.5" font-weight="700" fill="#cbd5e1">28" Cab + Pwr</text>
+          </g>
+
+          <!-- Soundproof Wall & NEC Pool Warnings -->
+          <text x="1885" y="520" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">Soundproof Wall: Offset Boxes + Putty Pads</text>
+          <text x="1790" y="968" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">NEC 680.22: Keep Outlets ≥6' from Pool</text>
+        `;
+      } else {
+        // 2ND FLOOR RISER PULL BOX & SMURF-TUBE DISTRIBUTION + POCKET DOOR WARNING
+        html += `
+          <!-- 2F Riser Pull Box (fed by 2x 2" Risers from 1F Hub) -->
+          <g transform="translate(${riser2F.x}, ${riser2F.y})">
+            <rect x="-52" y="-18" width="104" height="36" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="2.8" />
+            <text x="0" y="-2" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">2F RISER BOX</text>
+            <text x="0" y="11" text-anchor="middle" font-size="9" font-weight="700" fill="#92400e">2× 2" from 1F Hub</text>
+          </g>
+
+          <!-- 2F Smurf-Tube Branches from 2F Riser Pull Box -->
+          <path d="M ${riser2F.x} ${riser2F.y} Q 1880 760 2035 695" fill="none" stroke="#ea580c" stroke-width="2.8" stroke-dasharray="7,4" opacity="0.8" />
+          <path d="M ${riser2F.x} ${riser2F.y} Q 1585 805 1455 755" fill="none" stroke="#ea580c" stroke-width="2.8" stroke-dasharray="7,4" opacity="0.8" />
+          <path d="M ${riser2F.x} ${riser2F.y} Q 1920 670 2066 558" fill="none" stroke="#ea580c" stroke-width="3.2" opacity="0.8" />
+          <path d="M ${riser2F.x} ${riser2F.y} L 1990 830" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-dasharray="6,4" opacity="0.8" />
+          ${state.tier3 ? `<path d="M ${riser2F.x} ${riser2F.y} Q 1520 895 1320 904" fill="none" stroke="#ea580c" stroke-width="3.2" opacity="0.8" />` : ""}
+
+          <!-- Critical 2F Framing Warnings from Nov 12 Conduit PDF -->
+          <g transform="translate(1315, 622)">
+            <rect x="-125" y="-13" width="250" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+            <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">POCKET DOORS 207/208: Fur Headboard Wall or Floor Boxes!</text>
+          </g>
+          <text x="1488" y="718" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">Staggered Wall: Offset + Putty</text>
+          <text x="1892" y="640" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">Staggered Wall: Offset + Putty</text>
+        `;
+      }
+    }
+
+    // 1. Cat6A home-run cable lines from Hub (or via ADU Hub 304 / 2F Riser Box when Conduit is active)
     if (state.showCables) {
-      // AP runs
       AP_DEFS.forEach(ap => {
         const isActive = state.aps[ap.id];
         if (!isActive && ap.id !== "ap6") return;
         const isMesh = cfg.isMesh && ap.id !== "ap1";
         const color = isMesh ? "#dc2626" : (isActive ? "#0f766e" : "#94a3b8");
         const dash = isMesh ? "7,5" : (ap.floor !== fl ? "4,4" : "none");
-        const opacity = ap.floor === fl ? 0.65 : 0.25;
-        // Clean Manhattan-ish curved path via corridor
-        const midX = (hub.x + ap.x) * 0.5;
-        const midY = Math.min(hub.y, ap.y) - 18;
-        html += `<path d="M ${hub.x} ${hub.y} Q ${midX} ${midY} ${ap.x} ${ap.y}" fill="none" stroke="${color}" stroke-width="${isActive ? 2.4 : 1.5}" stroke-dasharray="${dash}" opacity="${opacity}" />`;
+        const opacity = ap.floor === fl ? 0.62 : 0.22;
+        const src = (state.showConduit && ap.id === "ap5") ? aduHub
+          : (state.showConduit && ap.floor === "second" && fl === "second") ? riser2F
+          : hub;
+        const midX = (src.x + ap.x) * 0.5;
+        const midY = Math.min(src.y, ap.y) - 18;
+        html += `<path d="M ${src.x} ${src.y} Q ${midX} ${midY} ${ap.x} ${ap.y}" fill="none" stroke="${color}" stroke-width="${isActive ? 2.4 : 1.5}" stroke-dasharray="${dash}" opacity="${opacity}" />`;
       });
 
-      // Enabled wall drops
       if (state.showDrops) {
         ETHERNET_DROPS.forEach(d => {
           if (d.tier === 1 && !state.tier1) return;
@@ -563,30 +664,28 @@
           if (d.tier === 3 && !state.tier3) return;
           if (d.tier === 4 && !state.tier4) return;
           if (d.floor !== fl) return;
+          const isAdu = d.x < 550;
+          const src = (state.showConduit && isAdu) ? aduHub
+            : (state.showConduit && d.floor === "second") ? riser2F
+            : hub;
           const col = d.tier === 1 ? "#1d4ed8" : d.tier === 2 ? "#047857" : d.tier === 3 ? "#d97706" : d.tier === 4 ? "#475569" : "#b91c1c";
-          html += `<line x1="${hub.x}" y1="${hub.y}" x2="${d.x}" y2="${d.y}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3,4" opacity="0.34" />`;
+          html += `<line x1="${src.x}" y1="${src.y}" x2="${d.x}" y2="${d.y}" stroke="${col}" stroke-width="1.4" stroke-dasharray="3,4" opacity="0.38" />`;
         });
-      }
-
-      // ADU Empty 1" Resale Conduit stub (ADU exterior -> ADU Living)
-      if (fl === "first") {
-        html += `
-          <line x1="505" y1="740" x2="430" y2="740" stroke="#7c3aed" stroke-width="4" stroke-dasharray="6,4" opacity="0.9" />
-          <text x="468" y="724" text-anchor="middle" font-size="12" font-weight="800" fill="#6d28d9" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">1" ADU Conduit</text>
-        `;
       }
     }
 
-    // 2. Network Hub Badge
-    html += `
-      <g class="hub-pin" transform="translate(${hub.x}, ${hub.y})">
-        <rect x="-44" y="-19" width="88" height="38" rx="7" fill="#0f172a" stroke="#f59e0b" stroke-width="2.8" />
-        <text x="0" y="-2" text-anchor="middle" font-size="12" font-weight="800" fill="#fbbf24">${hub.short}</text>
-        <text x="0" y="12" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e2e8f0">6U / PoE+</text>
-      </g>
-    `;
+    // 2. Main Network Hub Badge
+    if (fl === "first") {
+      html += `
+        <g class="hub-pin" transform="translate(${hub.x}, ${hub.y})">
+          <rect x="-46" y="-19" width="92" height="38" rx="7" fill="#0f172a" stroke="#f59e0b" stroke-width="2.8" />
+          <text x="0" y="-2" text-anchor="middle" font-size="12" font-weight="800" fill="#fbbf24">${hub.short}</text>
+          <text x="0" y="12" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e2e8f0">6U / PoE+</text>
+        </g>
+      `;
+    }
 
-    // 3. Wall Ethernet Drop Markers
+    // 3. Wall Ethernet & Smurf-Tube Drop Markers
     if (state.showDrops) {
       ETHERNET_DROPS.forEach(d => {
         if (d.tier === 1 && !state.tier1) return;
@@ -595,29 +694,31 @@
         if (d.tier === 4 && !state.tier4) return;
         if (d.floor !== fl) return;
         const fill = d.tier === 1 ? "#1d4ed8" : d.tier === 2 ? "#047857" : d.tier === 3 ? "#d97706" : d.tier === 4 ? "#334155" : "#b91c1c";
+        const entTag = state.showConduit && d.ent ? ` [${d.ent}]` : "";
         html += `
           <g transform="translate(${d.x}, ${d.y})">
             <rect x="-9" y="-9" width="18" height="18" rx="4" fill="${fill}" stroke="#ffffff" stroke-width="2" />
             <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${d.tier === 4 ? "C" : "E"}</text>
-            <text x="0" y="-13" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">${d.label}</text>
+            <text x="0" y="-13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">${d.label}${entTag}</text>
           </g>
         `;
       });
     }
 
-    // 4. Access Point Markers
+    // 4. Access Point Markers (with 1" ENT ring callout when Conduit active)
     AP_DEFS.forEach(ap => {
       const isActive = state.aps[ap.id];
       const sameFloor = ap.floor === fl;
       const isMesh = cfg.isMesh && ap.id !== "ap1";
       const op = isActive ? (sameFloor ? 1.0 : 0.48) : 0.4;
       const ringCol = !isActive ? "#94a3b8" : (isMesh ? "#dc2626" : (ap.outdoor ? "#0284c7" : "#059669"));
+      const entTag = (state.showConduit && sameFloor) ? " · 1\" ENT" : "";
       html += `
         <g class="ap-pin" data-ap="${ap.id}" transform="translate(${ap.x}, ${ap.y})" opacity="${op}" style="cursor:pointer;">
           ${isActive && sameFloor ? `<circle r="30" fill="none" stroke="${ringCol}" stroke-width="2" stroke-dasharray="5,4" opacity="0.7" />` : ""}
           <circle r="17" fill="#ffffff" stroke="${ringCol}" stroke-width="3.5" />
           <circle r="6" fill="${ringCol}" />
-          <text x="0" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4">${ap.code}${!sameFloor ? (ap.floor === "second" ? " (2F)" : " (1F)") : ""}${!isActive ? " [Pre]" : ""}</text>
+          <text x="0" y="32" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4">${ap.code}${!sameFloor ? (ap.floor === "second" ? " (2F)" : " (1F)") : ""}${!isActive ? " [Pre]" : ""}${entTag}</text>
         </g>
       `;
     });
@@ -700,7 +801,7 @@
         </div>
       </div>
       <div style="font-size:11px; color:var(--ink-secondary);">
-        <strong>2.4 GHz IoT Signal:</strong> ${res.r24.toFixed(0)} dBm · <strong>Backhaul:</strong> ${res.chosenAp && res.chosenAp.isMeshHop ? "Wireless Mesh Hop" : "Wired Cat6A (10GbE)"}
+        <strong>2.4 GHz IoT Signal:</strong> ${res.r24.toFixed(0)} dBm · <strong>Backhaul:</strong> ${res.chosenAp && res.chosenAp.isMeshHop ? "Wireless Mesh Hop" : "Wired Cat6A in 1\" ENT"}
       </div>
       ${meshWarning}
     `;
@@ -728,17 +829,24 @@
       ${bars}
     `;
 
-    // Pre-Drywall Wiring & Hardware BOM
+    // Pre-Drywall Wiring, Smurf-Tube Conduit & Hardware BOM
     const activeApCount = activeAPs.length;
     let drops = 6; // 6 ceiling/outdoor AP Cat6A drops (incl. Garage pre-wire)
-    let wireMin = 1050 + 450; // APs + conduits/hub prep
-    let wireMax = 1450 + 750;
+    let wireMin = 1050;
+    let wireMax = 1450;
     const wireRows = [["6× AP Cat6A Drops (incl. Garage pre-wire)", "$1,050–$1,450"]];
     if (state.tier1) { drops += 4; wireMin += 550; wireMax += 750; wireRows.push(["Tier 1: Office (×2) & Game Desk (×2)", "$550–$750"]); }
     if (state.tier2) { drops += 5; wireMin += 700; wireMax += 1000; wireRows.push(["Tier 2: TVs & WiiM Audio (5 drops)", "$700–$1,000"]); }
     if (state.tier3) { drops += 2; wireMin += 325; wireMax += 475; wireRows.push(["Optional Tier 3: Bedrooms (+2 drops)", "$325–$475"]); }
     if (state.tier4) { drops += 4; wireMin += 700; wireMax += 1000; wireRows.push(["Optional Tier 4: Soffit PoE Cams (+4)", "$700–$1,000"]); }
-    wireRows.push(["1\" ISP + 1\" ADU Conduits & Patch Panel", "$450–$750"]);
+
+    if (state.showConduit) {
+      wireMin += 1150; wireMax += 1850;
+      wireRows.push(["Full Smurf-Tube (1\"/1.5\"/2\" ENT) + Pre-Slab Sch 40 PVC", "$1,150–$1,850"]);
+    } else {
+      wireMin += 450; wireMax += 750;
+      wireRows.push(["Basic 1\" ISP + ADU Conduits & Patch Panel", "$450–$750"]);
+    }
 
     const apHwCost = cfg.isMesh ? 0 : activeAPs.reduce((s, a) => s + a.price, 0);
     const hwTotal = cfg.isMesh ? 0 : (apHwCost + cfg.gatewayCost + cfg.switchCost + cfg.upsCost);
@@ -749,17 +857,17 @@
 
     document.getElementById("bom-card").innerHTML = `
       <div class="card-title">
-        <span>Pre-Drywall Wiring &amp; Hardware</span>
+        <span>Pre-Drywall Wiring &amp; Conduit</span>
         <span style="font-family:var(--font-mono); color:var(--emerald);">${drops} Drops</span>
       </div>
       ${wireRows.map(([k, v]) => `<div class="bom-row"><span>${k}</span><span style="font-family:var(--font-mono)">${v}</span></div>`).join("")}
-      <div class="bom-total"><span>Est. Pre-Drywall Wiring</span><strong>$${wireMin.toLocaleString()}–$${wireMax.toLocaleString()}</strong></div>
+      <div class="bom-total"><span>Est. Pre-Drywall Total</span><strong>$${wireMin.toLocaleString()}–$${wireMax.toLocaleString()}</strong></div>
       <div class="bom-row" style="margin-top:6px;">
         <span>Move-In Hardware (${cfg.isMesh ? "Existing Nest Mesh" : activeApCount + "× UniFi APs + GW + PoE + UPS"})</span>
         <span style="font-family:var(--font-mono); font-weight:700;">${cfg.isMesh ? "Owned ($0)" : "$" + hwTotal.toLocaleString()}</span>
       </div>
       <div style="font-size:10.5px; color:var(--ink-muted); margin-top:6px;">
-        <strong>Buy Timing:</strong> Pull Cat6A + conduits now during rough-in; buy APs 30–60 days before move-in for latest WiFi 7/8 hardware. Existing <code>EXT-NET1</code> &amp; <code>AD-LIV-NET1</code> verify home-run to Hub.
+        <strong>No-Attic Builder Spec:</strong> Sch 40 PVC under slabs BEFORE pour · 1.5" ENT at TVs · 1" ENT at APs/data/cams · 2×2" risers to 2F Pull Box · max 180° sweeps + nylon pull strings.
       </div>
     `;
   }
@@ -870,6 +978,20 @@
         updateAll();
       });
     };
+    const syncConduitUI = () => {
+      document.getElementById("chk-conduit").checked = state.showConduit;
+      document.getElementById("btn-layer-conduit").classList.toggle("active", state.showConduit);
+      updateAll();
+    };
+    document.getElementById("chk-conduit").addEventListener("change", e => {
+      state.showConduit = e.target.checked;
+      syncConduitUI();
+    });
+    document.getElementById("btn-layer-conduit").addEventListener("click", () => {
+      state.showConduit = !state.showConduit;
+      syncConduitUI();
+    });
+
     bindChk("chk-cables", "showCables");
     bindChk("chk-drops", "showDrops");
     bindChk("chk-tier1", "tier1");
